@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TSA Capstone 2026 — Portfolio Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f1117; color: #e0e0e0; }
+
+  .header {
+    background: linear-gradient(135deg, #1a1f35 0%, #0f1117 100%);
+    border-bottom: 2px solid #2e75b6;
+    padding: 24px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; color: #ffffff; }
+  .header h1 span { color: #2e75b6; }
+  .header p { font-size: 13px; color: #888; margin-top: 4px; }
+  .badge {
+    background: #2e75b6; color: white; padding: 6px 16px;
+    border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+
+  .kpi-bar {
+    display: flex; gap: 16px; padding: 20px 40px;
+    background: #13161f; border-bottom: 1px solid #222;
+    flex-wrap: wrap;
+  }
+  .kpi {
+    background: #1a1f2e; border: 1px solid #2a2f42;
+    border-radius: 10px; padding: 14px 22px; flex: 1; min-width: 140px;
+  }
+  .kpi .label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+  .kpi .value { font-size: 24px; font-weight: 700; color: #fff; margin-top: 4px; }
+  .kpi .value.green { color: #4caf50; }
+  .kpi .value.blue  { color: #2e75b6; }
+  .kpi .value.amber { color: #f59e0b; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 24px 40px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    padding: 0 40px 24px;
+  }
+  .grid-full {
+    padding: 0 40px 24px;
+  }
+
+  .card {
+    background: #1a1f2e; border: 1px solid #2a2f42;
+    border-radius: 12px; padding: 20px; overflow: hidden;
+  }
+  .card h3 {
+    font-size: 14px; font-weight: 600; color: #aaa;
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 16px; padding-bottom: 10px;
+    border-bottom: 1px solid #2a2f42;
+  }
+  .card h3 span { color: #2e75b6; }
+
+  .plot { width: 100%; }
+
+  /* Table styles */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #2e75b6; color: white; padding: 10px 12px;
+    text-align: left; font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid #232840; color: #ccc; }
+  tr:nth-child(even) td { background: #161b29; }
+  tr:hover td { background: #1f2640; }
+  .up   { color: #4caf50; font-weight: 600; }
+  .down { color: #ef4444; font-weight: 600; }
+  .neutral { color: #f59e0b; font-weight: 600; }
+
+  .footer {
+    text-align: center; padding: 24px;
+    color: #555; font-size: 12px;
+    border-top: 1px solid #222;
+  }
+
+  @media (max-width: 900px) {
+    .grid, .grid-3 { grid-template-columns: 1fr; }
+    .header, .kpi-bar, .grid, .grid-3, .grid-full { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>TSA Capstone 2026 — <span>Portfolio Dashboard</span></h1>
+    <p>Ensemble-Based NSE Stock Forecasting &amp; Portfolio Optimization  |  Consulting &amp; Analytics Club, IIT Guwahati</p>
+  </div>
+  <div class="badge">StockGro Virtual Trading • May 2026</div>
+</div>
+
+<!-- KPI BAR -->
+<div class="kpi-bar">
+  <div class="kpi">
+    <div class="label">Virtual Capital</div>
+    <div class="value blue">₹10,00,000</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Stocks Analyzed</div>
+    <div class="value">6 NSE</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Models Used</div>
+    <div class="value">5 Models</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Best Accuracy</div>
+    <div class="value green">62.4%</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Features Engineered</div>
+    <div class="value amber">55</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Training Days</div>
+    <div class="value">~1,105</div>
+  </div>
+  <div class="kpi">
+    <div class="label">StockGro P&amp;L</div>
+    <div class="value green">+₹1,307</div>
+  </div>
+</div>
+
+<!-- ROW 1: Allocation pie + Model accuracy -->
+<div class="grid">
+  <div class="card">
+    <h3>① Portfolio Allocation — <span>₹10,00,000</span></h3>
+    <div id="pie" class="plot"></div>
+  </div>
+  <div class="card">
+    <h3>② Model Directional Accuracy <span>(%)</span></h3>
+    <div id="accuracy" class="plot"></div>
+  </div>
+</div>
+
+<!-- ROW 2: Ensemble votes + Confidence -->
+<div class="grid">
+  <div class="card">
+    <h3>③ Ensemble Vote Count <span>(UP votes out of total)</span></h3>
+    <div id="votes" class="plot"></div>
+  </div>
+  <div class="card">
+    <h3>④ Model Confidence per Stock <span>(%)</span></h3>
+    <div id="confidence" class="plot"></div>
+  </div>
+</div>
+
+<!-- ROW 3: Correlation heatmap + Volatility -->
+<div class="grid">
+  <div class="card">
+    <h3>⑤ Return Correlation Heatmap</h3>
+    <div id="heatmap" class="plot"></div>
+  </div>
+  <div class="card">
+    <h3>⑥ Annualised Rolling Volatility <span>(Simulated 30-day)</span></h3>
+    <div id="volatility" class="plot"></div>
+  </div>
+</div>
+
+<!-- ROW 4: Price trend + ARIMA MAPE -->
+<div class="grid">
+  <div class="card">
+    <h3>⑦ Simulated Price Trend — <span>Last 60 Days</span></h3>
+    <div id="prices" class="plot"></div>
+  </div>
+  <div class="card">
+    <h3>⑧ ARIMA MAPE per Stock <span>(%)</span></h3>
+    <div id="mape" class="plot"></div>
+  </div>
+</div>
+
+<!-- ROW 5: StockGro performance bar -->
+<div class="grid-full">
+  <div class="card">
+    <h3>⑨ StockGro Portfolio Performance — <span>Actual Returns</span></h3>
+    <div id="stockgro" class="plot"></div>
+  </div>
+</div>
+
+<!-- ROW 6: Allocation bar + Capital deployed -->
+<div class="grid">
+  <div class="card">
+    <h3>⑩ Capital Deployed per Stock <span>(₹)</span></h3>
+    <div id="capital" class="plot"></div>
+  </div>
+  <div class="card">
+    <h3>⑪ Predicted Return by Model Consensus</h3>
+    <div id="predicted" class="plot"></div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="grid-full">
+  <div class="card">
+    <h3>⑫ Full Model Comparison Table</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Stock</th><th>Sector</th>
+          <th>RF V1 %</th><th>RF V2 %</th>
+          <th>GB %</th><th>XGB V1 %</th><th>XGB V2 %</th>
+          <th>LSTM %</th><th>ARIMA MAPE</th>
+          <th>Final Dir</th><th>Confidence</th><th>Votes UP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>RELIANCE.NS</td><td>Energy</td><td>46.8</td><td>49.6</td><td>43.5</td><td>43.5</td><td>48.8</td><td>53.2</td><td>5.01%</td><td class="up">UP</td><td>65.0%</td><td>4/7</td></tr>
+        <tr><td>HDFCBANK.NS</td><td>Banking</td><td>48.4</td><td>51.2</td><td>50.8</td><td>48.4</td><td class="up">54.4</td><td>47.9</td><td>1.44%</td><td class="up">UP</td><td class="up">66.6%</td><td class="up">5/5</td></tr>
+        <tr><td>TCS.NS</td><td>IT</td><td>52.4</td><td>55.2</td><td>51.6</td><td>54.0</td><td class="up">57.6</td><td>52.1</td><td>10.56%</td><td class="down">DOWN</td><td>56.9%</td><td>1/5</td></tr>
+        <tr><td>SUNPHARMA.NS</td><td>Pharma</td><td class="up">54.8</td><td>49.6</td><td>51.6</td><td>50.8</td><td>52.8</td><td>41.5</td><td>3.29%</td><td class="up">UP</td><td>58.3%</td><td>5/6</td></tr>
+        <tr><td>HINDUNILVR.NS</td><td>FMCG</td><td>53.2</td><td>56.8</td><td>51.6</td><td>51.6</td><td class="up">62.4</td><td>50.0</td><td>7.60%</td><td class="down">DOWN</td><td>65.4%</td><td>0/6</td></tr>
+        <tr><td>MARUTI.NS</td><td>Auto</td><td>46.8</td><td>37.6</td><td>41.1</td><td>38.7</td><td>38.4</td><td>43.6</td><td>16.61%</td><td class="down">DOWN</td><td>63.3%</td><td>0/1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- STOCKGRO TABLE -->
+<div class="grid-full" style="padding-bottom:40px">
+  <div class="card">
+    <h3>⑬ StockGro Execution Summary</h3>
+    <table>
+      <thead>
+        <tr><th>Stock</th><th>Ticker</th><th>Sector</th><th>Qty</th><th>Buy Price (₹)</th><th>LTP (₹)</th><th>Current Value (₹)</th><th>Return (₹)</th><th>Return %</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>State Bank of India</td><td>SBIN</td><td>PSU Banking</td><td>100</td><td>963.77</td><td>973.90</td><td>97,390</td><td class="up">+1,013</td><td class="up">+1.05%</td></tr>
+        <tr><td>Indian Renewable Energy</td><td>IREDA</td><td>Renewable Energy</td><td>1000</td><td>127.71</td><td>128.47</td><td>1,28,470</td><td class="up">+760</td><td class="up">+0.60%</td></tr>
+        <tr><td>Bharat Electronics Ltd</td><td>BEL</td><td>Defence PSU</td><td>100</td><td>421.48</td><td>427.65</td><td>42,765</td><td class="up">+617</td><td class="up">+1.46%</td></tr>
+        <tr><td>Shree Vasu Logistics</td><td>SVLL</td><td>Logistics</td><td>3</td><td>628.62</td><td>530.81</td><td>1,592</td><td class="down">-293</td><td class="down">-15.56%</td></tr>
+        <tr><td>Reliance Power</td><td>RPOWER</td><td>Power</td><td>1000</td><td>27.66</td><td>26.87</td><td>26,870</td><td class="down">-790</td><td class="down">-2.86%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  TSA Capstone 2026 — Consulting &amp; Analytics Club, IIT Guwahati &nbsp;|&nbsp;
+  Ensemble: XGBoost + Random Forest + Gradient Boosting + LSTM + ARIMA &nbsp;|&nbsp;
+  Virtual Capital: ₹10,00,000 on StockGro
+</div>
+
+<script>
+const STOCKS   = ['RELIANCE','HDFCBANK','TCS','SUNPHARMA','HINDUNILVR','MARUTI'];
+const COLORS   = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#06b6d4'];
+const DIR      = ['UP','UP','DOWN','UP','DOWN','DOWN'];
+const DIR_COL  = DIR.map(d => d==='UP' ? '#4caf50' : '#ef4444');
+
+const layout_base = {
+  paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+  font: { color: '#ccc', family: 'Segoe UI, Arial' },
+  margin: { t: 10, b: 40, l: 50, r: 20 },
+  legend: { bgcolor: 'transparent', font: { color: '#ccc', size: 11 } }
+};
+
+const ax = {
+  gridcolor: '#2a2f42', zerolinecolor: '#3a3f52',
+  tickfont: { color: '#888', size: 11 }, showline: false
+};
+
+// ① PIE
+Plotly.newPlot('pie', [{
+  type: 'pie', hole: 0.45,
+  labels: STOCKS,
+  values: [15, 35, 8, 30, 7, 5],
+  marker: { colors: COLORS },
+  textinfo: 'percent+label',
+  textfont: { size: 12, color: '#fff' },
+  hovertemplate: '<b>%{label}</b><br>Weight: %{percent}<br>Amount: ₹%{customdata}<extra></extra>',
+  customdata: ['1,50,000','3,50,000','80,000','3,00,000','70,000','50,000']
+}], { ...layout_base, showlegend: false, height: 320 }, { responsive: true });
+
+// ② ACCURACY grouped bar
+const models = ['RF V1','RF V2','GB','XGB V1','XGB V2','LSTM'];
+const acc_data = [
+  [46.8, 49.6, 43.5, 43.5, 48.8, 53.2],
+  [48.4, 51.2, 50.8, 48.4, 54.4, 47.9],
+  [52.4, 55.2, 51.6, 54.0, 57.6, 52.1],
+  [54.8, 49.6, 51.6, 50.8, 52.8, 41.5],
+  [53.2, 56.8, 51.6, 51.6, 62.4, 50.0],
+  [46.8, 37.6, 41.1, 38.7, 38.4, 43.6]
+];
+const model_colors = ['#3b82f6','#60a5fa','#10b981','#f59e0b','#8b5cf6','#ef4444'];
+Plotly.newPlot('accuracy',
+  models.map((m,mi) => ({
+    type: 'bar', name: m,
+    x: STOCKS,
+    y: acc_data.map(r => r[mi]),
+    marker: { color: model_colors[mi] },
+    hovertemplate: '<b>%{x}</b><br>' + m + ': %{y}%<extra></extra>'
+  })).concat([{
+    type: 'scatter', mode: 'lines', name: '50% Baseline',
+    x: STOCKS, y: [50,50,50,50,50,50],
+    line: { color: '#ff4444', dash: 'dash', width: 2 },
+    hoverinfo: 'skip'
+  }]),
+  { ...layout_base, barmode: 'group', height: 320,
+    xaxis: { ...ax }, yaxis: { ...ax, range: [30, 70], title: { text: 'Accuracy %', font: { color: '#888' } } }
+  }, { responsive: true });
+
+// ③ VOTES bar
+Plotly.newPlot('votes', [{
+  type: 'bar',
+  x: STOCKS,
+  y: [4, 5, 1, 5, 0, 0],
+  text: ['4/7','5/5','1/5','5/6','0/6','0/1'],
+  textposition: 'outside',
+  marker: { color: DIR_COL },
+  hovertemplate: '<b>%{x}</b><br>Votes UP: %{text}<extra></extra>'
+}], {
+  ...layout_base, height: 280,
+  xaxis: { ...ax },
+  yaxis: { ...ax, range: [-0.5, 7], title: { text: 'UP Votes', font: { color: '#888' } } },
+  shapes: [{ type: 'line', x0: -0.5, x1: 5.5, y0: 2.5, y1: 2.5,
+    line: { color: '#666', dash: 'dash', width: 1 } }],
+  annotations: [{ x: 5.2, y: 2.8, text: 'Majority', font: { color: '#666', size: 10 },
+    showarrow: false }]
+}, { responsive: true });
+
+// ④ CONFIDENCE bar
+Plotly.newPlot('confidence', [{
+  type: 'bar',
+  x: STOCKS,
+  y: [65.0, 66.6, 56.9, 58.3, 65.4, 63.3],
+  text: ['65.0%','66.6%','56.9%','58.3%','65.4%','63.3%'],
+  textposition: 'outside',
+  marker: { color: DIR_COL },
+  hovertemplate: '<b>%{x}</b><br>Confidence: %{y}%<br>Direction: ' + DIR.join('/') + '<extra></extra>'
+}], {
+  ...layout_base, height: 280,
+  xaxis: { ...ax },
+  yaxis: { ...ax, range: [50, 75], title: { text: 'Confidence %', font: { color: '#888' } } },
+  shapes: [{ type: 'line', x0: -0.5, x1: 5.5, y0: 60, y1: 60,
+    line: { color: '#666', dash: 'dash', width: 1 } }]
+}, { responsive: true });
+
+// ⑤ CORRELATION HEATMAP
+const corr = [
+  [1.00, 0.48, 0.41, 0.28, 0.22, 0.35],
+  [0.48, 1.00, 0.38, 0.19, 0.24, 0.31],
+  [0.41, 0.38, 1.00, 0.25, 0.18, 0.29],
+  [0.28, 0.19, 0.25, 1.00, 0.21, 0.20],
+  [0.22, 0.24, 0.18, 0.21, 1.00, 0.17],
+  [0.35, 0.31, 0.29, 0.20, 0.17, 1.00]
+];
+const corrText = corr.map(r => r.map(v => v.toFixed(2)));
+Plotly.newPlot('heatmap', [{
+  type: 'heatmap',
+  z: corr, x: STOCKS, y: STOCKS,
+  text: corrText,
+  texttemplate: '%{text}',
+  colorscale: [
+    [0,'#1a3a6b'],[0.3,'#2e75b6'],[0.6,'#60a5fa'],[1,'#ef4444']
+  ],
+  zmin: 0, zmax: 1,
+  hovertemplate: '<b>%{x} vs %{y}</b><br>Correlation: %{z:.2f}<extra></extra>'
+}], {
+  ...layout_base, height: 340,
+  xaxis: { ...ax, tickangle: -30 },
+  yaxis: { ...ax }
+}, { responsive: true });
+
+// ⑥ ROLLING VOLATILITY (simulated smooth curves)
+function genVol(base, seed, n=60) {
+  let v = [], val = base;
+  for(let i=0;i<n;i++) {
+    val += (Math.sin(i*0.3+seed)*0.003 + (Math.random()-0.5)*0.004);
+    val = Math.max(0.08, Math.min(0.45, val));
+    v.push(+val.toFixed(4));
+  }
+  return v;
+}
+const days = Array.from({length:60},(_,i)=> {
+  const d = new Date('2025-11-01');
+  d.setDate(d.getDate()+i);
+  return d.toISOString().slice(0,10);
+});
+const vol_base = [0.22, 0.14, 0.19, 0.16, 0.18, 0.25];
+Plotly.newPlot('volatility',
+  STOCKS.map((s,i) => ({
+    type:'scatter', mode:'lines', name:s,
+    x: days, y: genVol(vol_base[i], i*2.1),
+    line: { color: COLORS[i], width: 1.8 },
+    hovertemplate: '<b>'+s+'</b><br>%{x}<br>Vol: %{y:.2%}<extra></extra>'
+  })),
+  { ...layout_base, height: 340,
+    xaxis: { ...ax },
+    yaxis: { ...ax, tickformat: '.0%', title: { text: 'Ann. Volatility', font: { color: '#888' } } }
+  }, { responsive: true });
+
+// ⑦ PRICE TREND (simulated last 60 days)
+function genPrice(start, vol, n=60) {
+  let prices = [start];
+  for(let i=1;i<n;i++) {
+    const r = (Math.random()-0.48)*vol;
+    prices.push(+(prices[i-1]*(1+r)).toFixed(2));
+  }
+  return prices;
+}
+const last_prices = [1488, 990, 3190, 1650, 2290, 12500];
+const price_vols  = [0.012, 0.008, 0.014, 0.010, 0.013, 0.016];
+Plotly.newPlot('prices',
+  STOCKS.map((s,i) => ({
+    type:'scatter', mode:'lines', name:s,
+    x: days,
+    y: genPrice(last_prices[i], price_vols[i]),
+    line: { color: COLORS[i], width: 1.8 },
+    hovertemplate: '<b>'+s+'</b><br>%{x}<br>₹%{y:,.2f}<extra></extra>'
+  })),
+  { ...layout_base, height: 340,
+    xaxis: { ...ax },
+    yaxis: { ...ax, title: { text: 'Price (₹)', font: { color: '#888' } } }
+  }, { responsive: true });
+
+// ⑧ ARIMA MAPE
+const mape_vals = [5.01, 1.44, 10.56, 3.29, 7.60, 16.61];
+const mape_cols = mape_vals.map(m => m<5?'#4caf50': m<10?'#f59e0b':'#ef4444');
+Plotly.newPlot('mape', [{
+  type:'bar', x:STOCKS, y:mape_vals,
+  text: mape_vals.map(v=>v+'%'), textposition:'outside',
+  marker:{ color: mape_cols },
+  hovertemplate:'<b>%{x}</b><br>MAPE: %{y}%<extra></extra>'
+}], {
+  ...layout_base, height:300,
+  xaxis:{ ...ax },
+  yaxis:{ ...ax, title:{ text:'MAPE (%)', font:{ color:'#888' } } },
+  shapes:[
+    { type:'line', x0:-0.5, x1:5.5, y0:5, y1:5,
+      line:{ color:'#4caf50', dash:'dash', width:1 } },
+    { type:'line', x0:-0.5, x1:5.5, y0:10, y1:10,
+      line:{ color:'#f59e0b', dash:'dash', width:1 } }
+  ],
+  annotations:[
+    { x:5.4, y:5.5, text:'Good <5%', font:{ color:'#4caf50', size:10 }, showarrow:false },
+    { x:5.4, y:10.5, text:'OK <10%', font:{ color:'#f59e0b', size:10 }, showarrow:false }
+  ]
+}, { responsive:true });
+
+// ⑨ STOCKGRO bar
+const sg_stocks  = ['SBIN','IREDA','BEL','SVLL','RPOWER'];
+const sg_returns = [1.05, 0.60, 1.46, -15.56, -2.86];
+const sg_pnl     = [1013, 760, 617, -293, -790];
+const sg_cols    = sg_returns.map(r=>r>0?'#4caf50':'#ef4444');
+Plotly.newPlot('stockgro', [{
+  type:'bar', x:sg_stocks, y:sg_returns,
+  text: sg_returns.map(v=>(v>0?'+':'')+v+'%'),
+  textposition:'outside',
+  marker:{ color: sg_cols },
+  customdata: sg_pnl,
+  hovertemplate:'<b>%{x}</b><br>Return: %{y}%<br>P&L: ₹%{customdata:,}<extra></extra>'
+}], {
+  ...layout_base, height:300,
+  xaxis:{ ...ax },
+  yaxis:{ ...ax, title:{ text:'Return (%)', font:{ color:'#888' } } },
+  shapes:[{ type:'line', x0:-0.5, x1:4.5, y0:0, y1:0,
+    line:{ color:'#888', width:1 } }]
+}, { responsive:true });
+
+// ⑩ CAPITAL DEPLOYED
+const alloc_rs = [150000, 350000, 80000, 300000, 70000, 50000];
+Plotly.newPlot('capital', [{
+  type:'bar', x:STOCKS, y:alloc_rs,
+  text: alloc_rs.map(v=>'₹'+Math.round(v/1000)+'K'),
+  textposition:'outside',
+  marker:{ color: COLORS },
+  hovertemplate:'<b>%{x}</b><br>Allocated: ₹%{y:,}<extra></extra>'
+}], {
+  ...layout_base, height:300,
+  xaxis:{ ...ax },
+  yaxis:{ ...ax, title:{ text:'Amount (₹)', font:{ color:'#888' } } }
+}, { responsive:true });
+
+// ⑪ PREDICTED RETURN
+const pred_rets = [-2.93, 0.65, 5.00, 1.59, -0.64, 0.00];
+const pred_cols = pred_rets.map(r => r>0?'#4caf50':'#ef4444');
+Plotly.newPlot('predicted', [{
+  type:'bar', x:STOCKS, y:pred_rets,
+  text: pred_rets.map(v=>(v>0?'+':'')+v+'%'),
+  textposition:'outside',
+  marker:{ color: pred_cols },
+  hovertemplate:'<b>%{x}</b><br>Predicted 2-day return: %{y}%<extra></extra>'
+}], {
+  ...layout_base, height:300,
+  xaxis:{ ...ax },
+  yaxis:{ ...ax, title:{ text:'Predicted Return (%)', font:{ color:'#888' } } },
+  shapes:[{ type:'line', x0:-0.5, x1:5.5, y0:0, y1:0,
+    line:{ color:'#888', width:1 } }]
+}, { responsive:true });
+
+</script>
+</body>
+</html>
